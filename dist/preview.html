@@ -4194,6 +4194,40 @@ body[data-page="ai"] main .shell{flex:1;min-height:0;display:flex;flex-direction
 }
 
 
+
+/* ---- the cookie card: a small floating card,
+   an icon, a title, one line, two buttons ---- */
+html body .consent{
+  left:12px;right:12px;bottom:calc(var(--tabbar-h, 62px) + 12px + env(safe-area-inset-bottom));
+  max-width:none;padding:14px;gap:12px;display:grid;grid-template-columns:auto 1fr;align-items:start;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 12px 32px rgba(0,0,0,.12);
+}
+html body .consent .consent-ico{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent-fill);flex:none;
+}
+html body .consent p{margin:0;min-width:0;font-size:12.5px;line-height:1.45;color:var(--text-2)}
+html body .consent p b{display:block;font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:1px}
+html body .consent .consent-btns{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body .consent .btn-mini{
+  height:36px;border-radius:6px;font-size:13px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  border:1px solid var(--line);background:transparent;color:var(--text);
+}
+html body .consent .btn-mini.solid{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff}
+@media (min-width:900px){
+  html body .consent{left:auto;right:20px;bottom:20px;width:340px}
+}
+@media (max-width:899px){
+  html body[data-chrome="auth"] .consent,html body[data-chrome="plain"] .consent,html body.no-tabs .consent{
+    bottom:calc(12px + env(safe-area-inset-bottom));
+  }
+}
+
+
+
+
 </style>
 
 <div class="app" id="app"></div>
@@ -11804,7 +11838,8 @@ window.NEXAS_API = window.NEXAS_API || window.NEXAS_CONFIG.apiBase;
     if (API.prefs.consent()) return;
     var c = document.createElement('div');
     c.className = 'consent';
-    c.innerHTML = '<p>We use essential cookies to keep you signed in. Nothing is shared with advertisers.</p>' +
+    c.innerHTML = '<span class="consent-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg></span>' +
+      '<p><b>Cookies</b>Only what keeps you signed in. Nothing goes to advertisers.</p>' +
       '<div class="consent-btns">' +
         '<button class="btn-mini" data-consent="essential">Essential only</button>' +
         '<button class="btn-mini solid" data-consent="all">Accept</button>' +
@@ -11841,8 +11876,12 @@ window.NEXAS_API = window.NEXAS_API || window.NEXAS_CONFIG.apiBase;
     if (document.body.getAttribute('data-chrome') !== 'app') return true;
     if (API.session.get()) return true;
     if (window.NexNet && window.NexNet.live && window.NexNet.signedIn()) return true;
-    /* A signed-out visitor should meet the pitch, not a login form. */
-    go('landing');
+    /* Signed out, the terminal is open to look at and to trade on demo;
+       deposits and real money already ask for an account. Only the pages
+       that are nothing but an account, its settings and its support
+       thread, send a visitor to sign up. */
+    if (currentPage() !== 'account' && currentPage() !== 'chat') return true;
+    go('signup');
     return false;
   }
 
@@ -12283,7 +12322,7 @@ window.NEXAS_API = window.NEXAS_API || window.NEXAS_CONFIG.apiBase;
         e.preventDefault();
         if (window.NexNet && window.NexNet.live) window.NexNet.logout();
         API.session.signOut();
-        splash('Signing you out', 'landing');
+        splash('Signing you out', '/');
         return;
       }
 
