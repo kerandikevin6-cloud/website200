@@ -2037,6 +2037,10 @@
 
       state.data.ref = started.reference;
 
+      /* The number just used is now the one on file; pick that up so the
+         next deposit offers it without a reload. */
+      if (method === 'mpesa' && phone) hydrateSession().then(null, function () {});
+
       /* A chain transfer waits on a person, not on a callback, so there
          is nothing to poll for. Spinning for two and a half minutes and
          then saying "still pending" would be a worse way of telling
